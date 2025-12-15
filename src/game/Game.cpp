@@ -5,6 +5,7 @@
 #include "engine/graphics/ShapeRenderer.h"
 #include "framework/Scene.h"
 #include "framework/Entity.h"
+#include "framework/physics/collision2d/BoxCollider2D.h"
 
 #include <imgui.h>
 
@@ -21,10 +22,35 @@ public:
         auto& app = Engine::Application::Get();
         m_ShapeRenderer.Init(app.GetWindow().GetWidth(), app.GetWindow().GetHeight());
         
-        // Create some entities
+        // Create Player entity
         auto player = CreateEntity("Player");
-        player->GetTransform().x = 100.0f;
-        player->GetTransform().y = 100.0f;
+        // Start overlapping with the wall for immediate collision logs
+        player->GetTransform().x = 150.0f;
+        player->GetTransform().y = 200.0f;
+
+        // Attach a BoxCollider2D to Player
+        {
+            auto* playerCol = player->AddComponent<Framework::BoxCollider2D>();
+            playerCol->SetSize(50.0f, 50.0f);
+            playerCol->SetLayer(1);
+            playerCol->SetMask(0xFFFFFFFFu);
+            playerCol->SetTrigger(false);
+            playerCol->SetCollisionSystem(&GetCollisionSystem());
+        }
+
+        // Create Wall entity (static box at 200,200 size 100x100)
+        auto wall = CreateEntity("Wall");
+        wall->GetTransform().x = 200.0f;
+        wall->GetTransform().y = 200.0f;
+        {
+            auto* wallCol = wall->AddComponent<Framework::BoxCollider2D>();
+            wallCol->SetSize(100.0f, 100.0f);
+            wallCol->SetLayer(2); // different layer to show mask works; player mask allows all
+            wallCol->SetMask(0xFFFFFFFFu);
+            wallCol->SetStatic(true);
+            wallCol->SetTrigger(false);
+            wallCol->SetCollisionSystem(&GetCollisionSystem());
+        }
     }
 
     void OnUpdate(float deltaTime) override
@@ -38,6 +64,7 @@ public:
             float speed = 200.0f * deltaTime;
 
             if (input.IsKeyDown(Engine::KeyCode::W)) player->GetTransform().y -= speed;
+            if (input.IsKeyDown(Engine::KeyCode::Up)) player->GetTransform().y -= speed;
             if (input.IsKeyDown(Engine::KeyCode::S)) player->GetTransform().y += speed;
             if (input.IsKeyDown(Engine::KeyCode::A)) player->GetTransform().x -= speed;
             if (input.IsKeyDown(Engine::KeyCode::D)) player->GetTransform().x += speed;
@@ -46,27 +73,30 @@ public:
 
     void OnRender() override
     {
-        // Render a square at the player's position
+        // Render Player and Wall squares to match colliders
         auto player = FindEntity("Player");
+        auto wall = FindEntity("Wall");
         if (player) {
             m_ShapeRenderer.Begin();
             
-            // Draw a red square at the player's position
+            // Draw a red square centered at player's collider center
             m_ShapeRenderer.DrawRect(
-                player->GetTransform().x,
-                player->GetTransform().y,
-                50.0f,  // width
-                50.0f,  // height
+                player->GetTransform().x - 25.0f,
+                player->GetTransform().y - 25.0f,
+                50.0f,
+                50.0f,
                 Engine::Color::Red()
             );
             
-            // Draw a green square outline
-            m_ShapeRenderer.DrawRectOutline(
-                200.0f, 200.0f,
-                100.0f, 100.0f,
-                Engine::Color::Green(),
-                3.0f  // thickness
-            );
+            // Draw the wall as a green filled square to match collider
+            if (wall) {
+                m_ShapeRenderer.DrawRect(
+                    wall->GetTransform().x - 50.0f,
+                    wall->GetTransform().y - 50.0f,
+                    100.0f, 100.0f,
+                    Engine::Color::Green()
+                );
+            }
             
             // Draw a blue square with rotation
             static float rotation = 0.0f;
@@ -92,6 +122,7 @@ public:
                 player->GetTransform().y);
             ImGui::SliderFloat("X", &player->GetTransform().x, 0.0f, 1280.0f);
             ImGui::SliderFloat("Y", &player->GetTransform().y, 0.0f, 720.0f);
+            ImGui::Text("Move with WASD/Arrows to hit the wall.");
             ImGui::End();
         }
     }
@@ -107,7 +138,7 @@ private:
 };
 
 Game::Game()
-    : Application({"Console Engine Demo", 1280, 720, true, false})
+    : Application({"Testing", 1280, 720, true, false})
 {
 }
 

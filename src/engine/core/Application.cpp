@@ -94,6 +94,9 @@ void Application::Run()
     while (m_Running) {
         deltaTime = timer.Tick();
 
+        // Update input state (save previous state before processing new events)
+        m_Input->Update();
+
         ProcessEvents();
         
         // Skip rendering when minimized
@@ -106,7 +109,6 @@ void Application::Run()
         ImGui::NewFrame();
 
         // Update
-        m_Input->Update();
         OnUpdate(deltaTime);
 
         // ImGui

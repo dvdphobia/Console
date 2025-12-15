@@ -93,6 +93,9 @@ add_library(GameFramework STATIC
     src/framework/Entity.cpp
     src/framework/Component.cpp
     src/framework/GameLoop.cpp
+    src/framework/physics/collision2d/Collider2D.cpp
+    src/framework/physics/collision2d/CircleCollider2D.cpp
+    src/framework/physics/collision2d/BoxCollider2D.cpp
 )
 
 target_include_directories(GameFramework PUBLIC

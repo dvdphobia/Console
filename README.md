@@ -6,28 +6,28 @@ A custom game engine built with bgfx, SDL3, and ImGui.
 
 ```
 Console/
-├── vendor/                 # Third-party libraries
-│   ├── bgfx/              # bgfx rendering library (with bx and bimg)
-│   ├── sdl/               # SDL3 for windowing and input
-│   └── imgui/             # Dear ImGui for debug UI
+├── vendor/                     # Third-party libraries
+│   ├── bgfx/                   # bgfx rendering library (with bx and bimg)
+│   ├── sdl/                    # SDL3 for windowing and input
+│   └── imgui/                  # Dear ImGui for debug UI
 ├── src/
-│   ├── engine/            # Core engine library
-│   │   ├── core/          # Application, Window, Logger, Timer
-│   │   ├── graphics/      # Renderer (bgfx wrapper)
-│   │   ├── input/         # Input management
-│   │   └── audio/         # Audio system (TODO)
-│   ├── framework/         # Game framework
-│   │   ├── Scene.h/cpp    # Scene management
-│   │   ├── Entity.h/cpp   # Entity with components
-│   │   ├── Component.h/cpp# Component base class
-│   │   └── GameLoop.h/cpp # Scene stack management
-│   ├── game/              # Example game
-│   │   ├── main.cpp       # Entry point
-│   │   └── Game.cpp       # Game implementation
-│   └── Engine.h           # Main include header
-├── assets/                # Game assets (textures, shaders, etc.)
-├── build/                 # Build output
-└── CMakeLists.txt         # CMake build configuration
+│   ├── engine/                 # Core engine library
+│   │   ├── core/               # Application, Window, Logger, Timer
+│   │   ├── graphics/           # Renderer (bgfx wrapper)
+│   │   ├── input/              # Input management
+│   │   └── audio/              # Audio system (TODO)
+│   ├── framework/              # Game framework
+│   │   ├── Scene.h/cpp         # Scene management
+│   │   ├── Entity.h/cpp        # Entity with components
+│   │   ├── Component.h/cpp     # Component base class
+│   │   └── GameLoop.h/cpp      # Scene stack management
+│   ├── game/                   # Example game
+│   │   ├── main.cpp            # Entry point
+│   │   └── Game.cpp            # Game implementation
+│   └── Engine.h                # Main include header
+├── assets/                     # Game assets (textures, shaders, etc.)
+├── build/                      # Build output
+└── CMakeLists.txt              # CMake build configuration
 ```
 
 ## Building

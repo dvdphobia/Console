@@ -21,6 +21,9 @@ void Scene::OnUpdate(float deltaTime)
             entity->OnUpdate(deltaTime);
         }
     }
+
+    // After entities have updated positions, process collisions
+    m_CollisionSystem.Update();
 }
 
 void Scene::OnRender()

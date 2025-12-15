@@ -3,6 +3,7 @@
 #include <string>
 #include <memory>
 #include <vector>
+#include "framework/physics/collision2d/CollisionSystem2D.h"
 
 namespace Framework {
 
@@ -31,10 +32,13 @@ public:
     bool IsActive() const { return m_Active; }
     void SetActive(bool active) { m_Active = active; }
 
+    CollisionSystem2D& GetCollisionSystem() { return m_CollisionSystem; }
+
 protected:
     std::string m_Name;
     bool m_Active = true;
     std::vector<std::unique_ptr<Entity>> m_Entities;
+    CollisionSystem2D m_CollisionSystem;
 };
 
 } // namespace Framework

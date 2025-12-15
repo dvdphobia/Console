@@ -9,6 +9,8 @@
 
 namespace Framework {
 
+class Collider2D; // forward declaration
+
 class Entity {
 public:
     Entity(const std::string& name = "Entity");
@@ -73,6 +75,17 @@ public:
 
     Transform& GetTransform() { return m_Transform; }
     const Transform& GetTransform() const { return m_Transform; }
+
+    // Collision callbacks (2D)
+    virtual void OnCollisionEnter2D(Collider2D* other);
+    virtual void OnCollisionStay2D(Collider2D* other);
+    virtual void OnCollisionExit2D(Collider2D* other);
+    virtual void OnCollisionHit2D(Collider2D* other, float nx, float ny, float depth);
+
+    // Trigger callbacks (2D)
+    virtual void OnTriggerEnter2D(Collider2D* other);
+    virtual void OnTriggerStay2D(Collider2D* other);
+    virtual void OnTriggerExit2D(Collider2D* other);
 
 protected:
     std::string m_Name;
