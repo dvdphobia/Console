@@ -13,6 +13,7 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 # Options
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
 option(ENGINE_BUILD_EXAMPLES "Build example game" ON)
+option(ENGINE_ENABLE_EDITOR "Enable editor UI for development" ON)
 
 # ============================================
 # Vendor Libraries
@@ -107,6 +108,25 @@ target_link_libraries(GameFramework PUBLIC
 )
 
 # ============================================
+# Editor Library
+# ============================================
+if(ENGINE_ENABLE_EDITOR)
+    add_library(Editor STATIC
+        src/editor/EditorUI.cpp
+    )
+
+    target_include_directories(Editor PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+    )
+
+    target_link_libraries(Editor PUBLIC
+        GameFramework
+    )
+    
+    target_compile_definitions(Editor PUBLIC ENABLE_EDITOR=1)
+endif()
+
+# ============================================
 # Example Game
 # ============================================
 if(ENGINE_BUILD_EXAMPLES)
@@ -115,9 +135,17 @@ if(ENGINE_BUILD_EXAMPLES)
         src/game/Game.cpp
     )
     
-    target_link_libraries(Game PRIVATE
-        GameFramework
-    )
+    if(ENGINE_ENABLE_EDITOR)
+        target_link_libraries(Game PRIVATE
+            Editor
+            GameFramework
+        )
+        target_compile_definitions(Game PRIVATE ENABLE_EDITOR=1)
+    else()
+        target_link_libraries(Game PRIVATE
+            GameFramework
+        )
+    endif()
     
     # Copy assets to output directory
     add_custom_command(TARGET Game POST_BUILD

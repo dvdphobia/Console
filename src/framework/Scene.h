@@ -33,6 +33,8 @@ public:
     void SetActive(bool active) { m_Active = active; }
 
     CollisionSystem2D& GetCollisionSystem() { return m_CollisionSystem; }
+    
+    const std::vector<std::unique_ptr<Entity>>& GetEntities() const { return m_Entities; }
 
 protected:
     std::string m_Name;

@@ -26,6 +26,8 @@ cmake-build-*/
 # OS files
 .DS_Store
 Thumbs.db
-task
+
 
 # Dependencies (if you want to exclude them~~~
+task
+build_export

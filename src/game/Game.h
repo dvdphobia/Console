@@ -2,6 +2,11 @@
 
 #include "engine/core/Application.h"
 #include "framework/GameLoop.h"
+
+#ifdef ENABLE_EDITOR
+#include "editor/EditorUI.h"
+#endif
+
 #include <memory>
 
 class Game : public Engine::Application {
@@ -18,6 +23,9 @@ protected:
 
 private:
     Framework::GameLoop m_GameLoop;
+#ifdef ENABLE_EDITOR
+    Editor::EditorUI m_EditorUI;
+#endif
     float m_FrameTime = 0.0f;
     int m_FrameCount = 0;
     float m_FPS = 0.0f;

@@ -13,10 +13,13 @@
 class MainScene : public Framework::Scene {
 public:
     MainScene() : Scene("Main Scene") {}
+    
+    void SetPlaying(bool playing) { m_IsPlaying = playing; }
 
     void OnCreate() override
     {
         LOG_INFO("MainScene created!");
+
         
         // Initialize the shape renderer
         auto& app = Engine::Application::Get();
@@ -57,59 +60,73 @@ public:
     {
         Scene::OnUpdate(deltaTime);
 
-        // Example: Move player with WASD
-        auto player = FindEntity("Player");
-        if (player) {
-            auto& input = Engine::Application::Get().GetInput();
-            float speed = 200.0f * deltaTime;
+        // Only allow player controls in Play mode
+        if (m_IsPlaying) {
+            // Example: Move player with WASD
+            auto player = FindEntity("Player");
+            if (player) {
+                auto& input = Engine::Application::Get().GetInput();
+                float speed = 200.0f * deltaTime;
 
-            if (input.IsKeyDown(Engine::KeyCode::W)) player->GetTransform().y -= speed;
-            if (input.IsKeyDown(Engine::KeyCode::Up)) player->GetTransform().y -= speed;
-            if (input.IsKeyDown(Engine::KeyCode::S)) player->GetTransform().y += speed;
-            if (input.IsKeyDown(Engine::KeyCode::A)) player->GetTransform().x -= speed;
-            if (input.IsKeyDown(Engine::KeyCode::D)) player->GetTransform().x += speed;
+                if (input.IsKeyDown(Engine::KeyCode::W)) player->GetTransform().y -= speed;
+                if (input.IsKeyDown(Engine::KeyCode::Up)) player->GetTransform().y -= speed;
+                if (input.IsKeyDown(Engine::KeyCode::S)) player->GetTransform().y += speed;
+                if (input.IsKeyDown(Engine::KeyCode::A)) player->GetTransform().x -= speed;
+                if (input.IsKeyDown(Engine::KeyCode::D)) player->GetTransform().x += speed;
+            }
         }
     }
 
     void OnRender() override
     {
-        // Render Player and Wall squares to match colliders
-        auto player = FindEntity("Player");
-        auto wall = FindEntity("Wall");
-        if (player) {
-            m_ShapeRenderer.Begin();
+        m_ShapeRenderer.Begin();
+        
+        // Render all entities with colliders
+        auto& entities = GetEntities();
+        for (const auto& entity : entities) {
+            if (!entity->IsActive()) continue;
             
-            // Draw a red square centered at player's collider center
-            m_ShapeRenderer.DrawRect(
-                player->GetTransform().x - 25.0f,
-                player->GetTransform().y - 25.0f,
-                50.0f,
-                50.0f,
-                Engine::Color::Red()
-            );
-            
-            // Draw the wall as a green filled square to match collider
-            if (wall) {
+            // Render BoxCollider2D entities
+            if (auto* boxCollider = entity->GetComponent<Framework::BoxCollider2D>()) {
+                float halfWidth = boxCollider->GetWidth() / 2.0f;
+                float halfHeight = boxCollider->GetHeight() / 2.0f;
+                
+                // Different colors based on entity name/type
+                Engine::Color color = Engine::Color::White();
+                if (entity->GetName() == "Player") {
+                    color = Engine::Color::Red();
+                } else if (entity->GetName() == "Wall") {
+                    color = Engine::Color::Green();
+                } else {
+                    color = Engine::Color::Blue();
+                }
+                
                 m_ShapeRenderer.DrawRect(
-                    wall->GetTransform().x - 50.0f,
-                    wall->GetTransform().y - 50.0f,
-                    100.0f, 100.0f,
-                    Engine::Color::Green()
+                    entity->GetTransform().x - halfWidth,
+                    entity->GetTransform().y - halfHeight,
+                    boxCollider->GetWidth(),
+                    boxCollider->GetHeight(),
+                    color
                 );
             }
             
-            // Draw a blue square with rotation
-            static float rotation = 0.0f;
-            rotation += 0.01f;
-            m_ShapeRenderer.DrawRect(
-                400.0f, 300.0f,
-                80.0f, 80.0f,
-                Engine::Color::Blue(),
-                rotation
-            );
-            
-            m_ShapeRenderer.End();
+            // Render CircleCollider2D entities (as circles)
+            if (auto* circleCollider = entity->GetComponent<Framework::CircleCollider2D>()) {
+                // For now, draw as a square since we don't have circle drawing
+                float radius = circleCollider->GetRadius();
+                Engine::Color color = {1.0f, 1.0f, 0.0f, 1.0f}; // Yellow
+                
+                m_ShapeRenderer.DrawRect(
+                    entity->GetTransform().x - radius,
+                    entity->GetTransform().y - radius,
+                    radius * 2.0f,
+                    radius * 2.0f,
+                    color
+                );
+            }
         }
+        
+        m_ShapeRenderer.End();
     }
 
     void OnImGui() override
@@ -120,8 +137,8 @@ public:
             ImGui::Text("Position: (%.1f, %.1f)", 
                 player->GetTransform().x, 
                 player->GetTransform().y);
-            ImGui::SliderFloat("X", &player->GetTransform().x, 0.0f, 1280.0f);
-            ImGui::SliderFloat("Y", &player->GetTransform().y, 0.0f, 720.0f);
+                ImGui::DragFloat("X", &player->GetTransform().x, 0.0f, 1280.0f);
+                ImGui::DragFloat("Y", &player->GetTransform().y, 0.0f, 720.0f);
             ImGui::Text("Move with WASD/Arrows to hit the wall.");
             ImGui::End();
         }
@@ -135,6 +152,7 @@ public:
 
 private:
     Engine::ShapeRenderer m_ShapeRenderer;
+    bool m_IsPlaying = false;
 };
 
 Game::Game()
@@ -177,20 +195,29 @@ void Game::OnRender()
 
 void Game::OnImGui()
 {
-    // Engine debug window
-    ImGui::Begin("Engine Stats");
-    ImGui::Text("FPS: %.1f", m_FPS);
-    ImGui::Text("Frame Time: %.3f ms", 1000.0f / m_FPS);
-    ImGui::Separator();
+#ifdef ENABLE_EDITOR
+    // Render editor UI
+    m_EditorUI.Render(&m_GameLoop, m_FPS);
     
+    // Update scene's play state
     if (auto* scene = m_GameLoop.GetCurrentScene()) {
-        ImGui::Text("Current Scene: %s", scene->GetName().c_str());
+        if (auto* mainScene = dynamic_cast<MainScene*>(scene)) {
+            mainScene->SetPlaying(m_EditorUI.IsPlaying());
+        }
     }
-    
-    ImGui::End();
 
-    // Let the current scene render its ImGui
-    m_GameLoop.ImGui();
+    // Let the current scene render its ImGui only in Edit mode
+    if (!m_EditorUI.IsPlaying()) {
+        m_GameLoop.ImGui();
+    }
+#else
+    // In exported builds, always enable play mode and no editor UI
+    if (auto* scene = m_GameLoop.GetCurrentScene()) {
+        if (auto* mainScene = dynamic_cast<MainScene*>(scene)) {
+            mainScene->SetPlaying(true);
+        }
+    }
+#endif
 }
 
 void Game::OnShutdown()
